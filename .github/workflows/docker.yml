@@ -14,6 +14,9 @@ permissions:
 
 jobs:
   build:
+    # on push, build only the default branch and version tags: in a fork whose
+    # default branch isn't main, syncing main from upstream doesn't start a build
+    if: github.event_name != 'push' || github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
