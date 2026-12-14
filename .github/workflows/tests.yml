@@ -25,21 +25,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # ffmpeg for the tests that run the real thing (they skip themselves without it)
-      - name: Install ffmpeg
+      # Run the tests inside the app's own image (built from the Dockerfile), so they use the same ffmpeg,
+      # fonts and Python the bridge ships with, not whatever the runner's distro packages.
+      # (The job itself stays on ubuntu-latest: JavaScript actions don't run in Alpine job containers.)
+      - name: Build the app image
+        run: docker build -t spelunkr-bridge:test .
+
+      # uv's version comes from .tool-versions; it uses the image's own Python (the Dockerfile and
+      # .python-version both say 3.12). The virtualenv lives outside the checkout so nothing root-owned is left in it.
+      - name: Run tests in the app image
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends ffmpeg
-          ffmpeg -hide_banner -version | head -1
-
-      # the uv version comes from .tool-versions; uv then installs the Python from .python-version.
-      # (setup-uv no longer publishes major-version tags like v10, so this names an exact release)
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          version-file: .tool-versions
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Run tests
-        run: uv run pytest --cov --cov-report=term
+          docker run --rm -v "$PWD:/src" -w /src --entrypoint sh \
+            -e UV_VERSION="$(awk '/^uv /{print $2}' .tool-versions)" \
+            -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e UV_PYTHON_PREFERENCE=only-system \
+            spelunkr-bridge:test -c '
+              set -e
+              ffmpeg -hide_banner -version | head -1
+              pip install --quiet --disable-pip-version-check --root-user-action=ignore "uv==$UV_VERSION"
+              uv sync --locked
+              uv run pytest --cov --cov-report=term'
