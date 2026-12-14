@@ -1,0 +1,7 @@
+#EXTM3U url-tvg="http://192.168.1.20:8765/epg.xml" x-tvg-url="http://192.168.1.20:8765/epg.xml"
+#EXTINF:-1 tvg-id="spelunkr.saturday-morning" tvg-chno="3" tvg-name="SATURDAY MORNING" tvg-logo="http://192.168.1.20:8765/logo/saturday-morning.png" group-title="Spelunkr",SATURDAY MORNING
+http://192.168.1.20:8765/stream/saturday-morning.ts
+#EXTINF:-1 tvg-id="spelunkr.testcast" tvg-chno="7" tvg-name="TEST CAST" tvg-logo="http://192.168.1.20:8765/logo/testcast.png" group-title="Spelunkr",TEST CAST
+http://192.168.1.20:8765/stream/testcast.ts
+#EXTINF:-1 tvg-id="spelunkr.my-channel" tvg-chno="400" tvg-name="MY CHANNEL" tvg-logo="http://192.168.1.20:8765/logo/my-channel.png" group-title="Spelunkr",MY CHANNEL
+http://192.168.1.20:8765/stream/my-channel.ts
