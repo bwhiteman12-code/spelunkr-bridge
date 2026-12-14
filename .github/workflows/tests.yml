@@ -1,0 +1,46 @@
+# Runs the regression tests (pytest via uv) on every pull request and every push to main.
+# The job's check name is "tests": keep it stable, it is meant to be a required status check on main.
+# No path filters on purpose: a required check that never runs leaves pull requests waiting forever.
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # Run the tests inside the app's own image (built from the Dockerfile), so they use the same ffmpeg,
+      # fonts and Python the bridge ships with, not whatever the runner's distro packages.
+      # (The job itself stays on ubuntu-latest: JavaScript actions don't run in Alpine job containers.)
+      - name: Build the app image
+        run: docker build -t spelunkr-bridge:test .
+
+      # uv's version comes from .tool-versions; it uses the image's own Python (the Dockerfile and
+      # .python-version both say 3.12). The virtualenv lives outside the checkout so nothing root-owned is left in it.
+      - name: Run tests in the app image
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src --entrypoint sh \
+            -e UV_VERSION="$(awk '/^uv /{print $2}' .tool-versions)" \
+            -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e UV_PYTHON_PREFERENCE=only-system \
+            spelunkr-bridge:test -c '
+              set -e
+              ffmpeg -hide_banner -version | head -1
+              pip install --quiet --disable-pip-version-check --root-user-action=ignore "uv==$UV_VERSION"
+              uv sync --locked
+              uv run pytest --cov --cov-report=term'

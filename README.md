@@ -459,3 +459,15 @@ python spelunkr2jellyfin.py --help
 - Changing channels takes about 3–10 seconds while ffmpeg opens the tape on archive.org. Long tapes take longest, because their index alone can be tens of megabytes.
 - If archive.org can't load a tape, you'll see color bars for up to 20 seconds, then it moves on.
 - All the video comes from the Internet Archive, and the bump music comes from Spelunkr's audio server. If you enjoy this, consider [donating to the Archive](https://archive.org/donate) or [tipping Spelunkr](https://ko-fi.com/spelunkrtv).
+
+## Development / tests
+
+The bridge itself needs only Python and ffmpeg. The regression tests use [uv](https://docs.astral.sh/uv/) (version pinned in `.tool-versions`, so [asdf](https://asdf-vm.com/) can install it) and the Python version in `.python-version`. They run offline: YouTube, archive.org, spelunkr.tv and yt-dlp are all stubbed, and the few tests that run the real ffmpeg skip themselves when it is not installed.
+
+```sh
+asdf install      # uv, from .tool-versions (or install uv any other way)
+uv sync           # Python + pytest into .venv
+uv run pytest
+```
+
+Some tests compare against files in `tests/snapshots/` (the schedule, the M3U and XMLTV output, ffmpeg command lines). After a change that is meant to alter them, regenerate them with `UPDATE_SNAPSHOTS=1 uv run pytest` and review the diff. The Docker image does not use uv or any of these files.

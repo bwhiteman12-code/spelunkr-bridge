@@ -6,3 +6,8 @@ spelunkr.log*
 
 # your own channel list (start from examples/)
 /channels.json
+
+# development (uv, pytest)
+.venv/
+.pytest_cache/
+.coverage

@@ -9,3 +9,7 @@ __pycache__
 unraid
 docker-compose.yml
 assets
+tests
+.venv
+.pytest_cache
+.coverage

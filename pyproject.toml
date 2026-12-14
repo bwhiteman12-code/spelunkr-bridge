@@ -1,0 +1,31 @@
+# Development tooling only: the bridge itself is a single stdlib-only script and the
+# Docker image doesn't use any of this. Run the tests with `uv run pytest`.
+[project]
+name = "spelunkr-bridge"
+version = "0"
+description = "spelunkr.tv channels as live TV for Jellyfin and Plex"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "pytest-cov>=7,<8",
+]
+
+[tool.uv]
+# a script, not an installable package
+package = false
+# keep in step with .tool-versions
+required-version = "==0.13.15"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+markers = [
+    "ffmpeg: runs the real ffmpeg (skipped when it isn't installed)",
+]
+xfail_strict = true
+
+[tool.coverage.run]
+include = ["spelunkr2jellyfin.py"]
