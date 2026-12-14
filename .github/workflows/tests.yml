@@ -32,8 +32,9 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends ffmpeg
           ffmpeg -hide_banner -version | head -1
 
-      # the uv version comes from .tool-versions; uv then installs the Python from .python-version
-      - uses: astral-sh/setup-uv@v10
+      # the uv version comes from .tool-versions; uv then installs the Python from .python-version.
+      # (setup-uv no longer publishes major-version tags like v10, so this names an exact release)
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           version-file: .tool-versions
 
